@@ -1,0 +1,11 @@
+# build / cache
+.aws-sam/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+
+# local settings and secrets
+.env*
+samconfig.toml
+web/config.js

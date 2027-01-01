@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ㄅㄆㄇ 注音交換禮物 🎁</title>
+<meta name="description" content="寫一組注音、抽一組注音，猜猜它代表什麼禮物！">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--bg:#16241f;--bg2:#0d1613;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.12);--ink:#eef2ee;--mute:#9fb0a8;
+--red:#d23b33;--green:#3f9a76;--gold:#f2c14e;--field:#151d2b;--ff:"Noto Sans TC",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg2)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 var(--ff);background:radial-gradient(120% 60% at 50% 0,#22352d 0,var(--bg) 45%,var(--bg2) 100%);overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 60px;position:relative;z-index:1}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-30px;color:#a9c7d6;opacity:.5;font-style:normal;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(260deg)}}
+header{text-align:center;margin-bottom:22px}
+.pill{display:inline-flex;gap:8px;align-items:center;padding:8px 18px;border:1.5px solid rgba(210,59,51,.55);border-radius:999px;background:rgba(80,30,25,.35);color:#f08a7e;font-weight:500}
+h1{font:700 clamp(44px,12vw,68px)/1.05 "Mountains of Christmas",cursive;margin:16px 0 12px;background:linear-gradient(90deg,#f08a7e,#f2c14e 45%,#9ed69a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#d6ded9;margin:16px auto 0;max-width:30em}
+.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{padding:4px 12px;border-radius:999px;background:rgba(242,193,78,.12);color:var(--gold);font-size:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+.tab{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:18px;border:0;background:rgba(255,255,255,.07);color:#c9d3ce;font:700 17px/1.2 var(--ff);cursor:pointer;padding:0 10px}
+.tab .no{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.1);flex:none}
+.tab[aria-selected=true]{background:var(--red);color:#fff;box-shadow:0 10px 30px -10px rgba(210,59,51,.8)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:24px 20px;margin-bottom:20px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+h2{font-size:22px;margin:0;display:flex;gap:10px;align-items:center}
+.badge{font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid rgba(63,154,118,.6);color:#7fd1ad;background:rgba(63,154,118,.12)}
+label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:500;margin:18px 0 8px;color:#dfe6e2}
+label small{font-weight:400;color:var(--mute);font-size:13px}
+input{width:100%;font:16px/1.5 var(--ff);color:var(--ink);background:var(--field);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:13px 16px;min-height:50px}
+input::placeholder{color:#6f7d8c}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.small{font-size:14px;color:var(--mute)}
+.btn{width:100%;min-height:54px;margin-top:18px;border:0;border-radius:18px;font:700 18px/1.2 var(--ff);color:#fff;cursor:pointer;background:linear-gradient(90deg,#3f9a76,#3d8f86);box-shadow:0 10px 30px -12px rgba(63,154,118,.9)}
+.btn.red{background:linear-gradient(90deg,#d23b33,#c0392b);box-shadow:0 10px 30px -12px rgba(210,59,51,.9)}
+.btn.ghost{background:rgba(255,255,255,.07);box-shadow:none;color:#dfe6e2;font-size:16px}
+.btn:disabled{background:linear-gradient(90deg,#2c3a52,#232c40);color:#7d8aa3;box-shadow:none;cursor:not-allowed}
+.linkbtn{background:none;border:0;color:var(--gold);font:500 15px var(--ff);cursor:pointer;padding:4px}
+.msg{min-height:1.4em;margin:10px 0 0;font-size:14px;color:#7fd1ad}
+.msg.err{color:#ff9a8f}
+.row{display:flex;gap:10px}.row .btn{margin-top:12px}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0 4px}
+.hide{display:none!important}
+/* zhuyin flash cards */
+.zy{display:inline-grid;place-items:center;width:var(--s,64px);height:calc(var(--s,64px)*1.15);border-radius:12px;background:#fbf4e4;color:#b3261e;font:900 calc(var(--s,64px)*.62)/1 var(--ff);box-shadow:0 5px 0 #d9c9a3,0 10px 22px -8px rgba(0,0,0,.6);
+  background-image:linear-gradient(rgba(179,38,30,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(179,38,30,.16) 1px,transparent 1px);background-size:50% 50%;background-position:center;flex:none}
+.zy.gold{background-color:#f2c14e;color:#3a1d0e;box-shadow:0 5px 0 #b98d27,0 10px 22px -8px rgba(0,0,0,.6)}
+.zy sup{font-size:.45em;position:absolute;transform:translate(.9em,-.6em)}
+.zys{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.hero-zy .zy{--s:46px;animation:bob 3s ease-in-out infinite}
+.hero-zy .zy:nth-child(2){animation-delay:.3s}.hero-zy .zy:nth-child(3){animation-delay:.6s}.hero-zy .zy:nth-child(4){animation-delay:.9s}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.flip{animation:flip .5s ease-out both}
+@keyframes flip{from{transform:rotateY(90deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
+/* riddle builder */
+.slate{min-height:110px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;background:var(--field);border-radius:18px;padding:14px;border:1px dashed rgba(242,193,78,.35)}
+.slate .zy{--s:52px}
+.slate .ph{color:#6f7d8c}
+.kb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.kb button{min-height:44px;border:0;border-radius:10px;background:#f7efdc;color:#8f1f18;font:700 20px var(--ff);cursor:pointer;box-shadow:0 3px 0 #cdbb92}
+.kb button.v{background:#fde9b3;color:#5a3410}
+.kb button.t{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+.kb button.fn{background:rgba(255,255,255,.12);color:#fff;box-shadow:none;font-size:15px;grid-column:span 2}
+.kb button:active{transform:translateY(2px);box-shadow:none}
+.kb .sep{grid-column:1/-1;font-size:12px;color:var(--mute);margin-top:4px}
+/* rules */
+.rules{list-style:none;padding:0;margin:12px 0 0;counter-reset:r}
+.rules li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.rules li:first-child{border-top:0}
+.rules li::before{counter-increment:r;content:counter(r);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);font-weight:700}
+.eg{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(255,255,255,.05);border-radius:16px;padding:12px;margin-top:8px}
+.eg .zy{--s:36px;box-shadow:0 3px 0 #d9c9a3}
+/* people */
+.people{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:10px}
+.people li{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:500}
+.people li.me{background:rgba(242,193,78,.18);color:var(--gold)}
+.people button{background:none;border:0;color:#ff9a8f;font-size:18px;cursor:pointer;padding:0 0 0 4px;line-height:1}
+.empty{border:2px dashed rgba(255,255,255,.15);border-radius:22px;padding:30px 16px;text-align:center;margin-top:16px}
+.empty b{display:block;font-size:20px;margin:6px 0}
+.token{display:flex;gap:8px;align-items:center;background:var(--field);border-radius:14px;padding:10px 12px;margin-top:10px}
+.token code{flex:1;font:700 18px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.04em;color:var(--gold);overflow-wrap:anywhere}
+.token button{flex:none;min-height:40px;padding:0 14px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;font:500 14px var(--ff);cursor:pointer}
+.box{background:rgba(255,255,255,.05);border-radius:16px;padding:12px 14px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.box b{display:block;color:var(--mute);font-weight:500;font-size:13px}
+.center{text-align:center}
+.gift{display:block;margin:10px auto;font-size:96px;background:none;border:0;cursor:pointer;animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(0)}10%{transform:rotate(-8deg)}20%{transform:rotate(8deg)}30%{transform:rotate(0)}}
+.big .zy{--s:clamp(56px,17vw,78px)}
+.reveal{list-style:none;padding:0;margin:12px 0 0}
+.reveal li{padding:14px 0;border-top:1px solid var(--line)}
+.reveal .zys{justify-content:flex-start;gap:6px}.reveal .zy{--s:34px;box-shadow:0 3px 0 #d9c9a3}
+.reveal .ans{font-size:20px;font-weight:900;color:var(--gold);margin:8px 0 2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.sheet{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:18px}
+.sheet .card{max-width:400px;width:100%;background:#1d2a25}
+/* party stage */
+.ptags{text-align:center;margin:6px 0 2px}
+.ptag{display:inline-block;padding:4px 9px;border-radius:8px;background:#fbf4e4;color:#b3261e;font-size:15px;font-weight:700;margin:3px}
+.ptag.done{background:rgba(255,255,255,.1);color:#6f7d8c;text-decoration:line-through}
+.pnote{font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
+.pbig{text-align:center;font-size:clamp(34px,9vw,56px);font-weight:900;color:var(--gold);margin:6px 0}
+.ok{background:rgba(63,154,118,.25)!important}.ng{background:rgba(210,59,51,.25)!important}
+.party-tv .wrap{max-width:760px;padding-top:14px}
+.party-tv h1,.party-tv .sub,.party-tv .hero-zy{display:none}
+.party-tv header{margin-bottom:12px}
+.ptag.now{background:var(--gold);color:#3a1d0e;outline:3px solid #fff3}
+.party-tv .big .zy{--s:clamp(64px,14vw,110px)}
+/* music */
+.music{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:8;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:rgba(22,36,31,.92);color:#fff;font-size:24px;cursor:pointer;box-shadow:0 8px 24px -8px rgba(0,0,0,.7)}
+.music.on{background:var(--gold);color:#3a1d0e;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.music.on{animation:none}}
+.prog{list-style:none;padding:0;margin:10px 0 0}
+.prog li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.prog span{font-size:13px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--mute);white-space:nowrap}
+.prog button{border:0;background:rgba(255,255,255,.08);color:var(--gold);border-radius:999px;font:500 13px var(--ff);padding:3px 9px;min-height:28px;cursor:pointer}
+.prog span.y{background:rgba(63,154,118,.22);color:#7fd1ad}
+footer{text-align:center;color:#5f7068;font-size:13px;margin-top:30px}
+@media(max-width:420px){.tab{font-size:15px;gap:6px}.tab .no{width:26px;height:26px}.kb button{font-size:18px;min-height:42px}}
+@media(prefers-reduced-motion:reduce){.snow i,.hero-zy .zy,.flip,.gift{animation:none}.snow i{top:auto}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="wrap">
+<header>
+  <span class="pill">🎅 ㄅㄆㄇ 注音交換禮物</span>
+  <h1>Christmas Gift Exchange</h1>
+  <div class="zys hero-zy" aria-hidden="true"><span class="zy">ㄅ</span><span class="zy gold">ㄆ</span><span class="zy">ㄇ</span><span class="zy gold">ㄈ</span></div>
+  <p class="sub">寫一組注音、抽一組注音，<br>猜猜它代表什麼禮物，再去買回來！</p>
+  <div class="chips"><span class="chip" id="cBudget"></span><span class="chip" id="cDate"></span></div>
+</header>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t1" aria-selected="true"><span class="no">1</span>寫下注音</button>
+  <button class="tab" role="tab" id="t2" aria-selected="false"><span class="no">2</span>抽籤猜禮物</button>
+</div>
+
+<!-- ===== STEP 1 ===== -->
+<section id="p1">
+  <details class="card" id="rulesCard">
+    <summary style="cursor:pointer"><h2 style="display:inline-flex">📜 怎麼玩？</h2></summary>
+    <ol class="rules">
+      <li><span>每個人寫一組<b>注音縮寫</b>，代表一個禮物，可以加提示。</span></li>
+      <li><span>收齊後主辦人抽籤，每人<b>匿名</b>抽到一組別人寫的注音，不會抽到自己的。</span></li>
+      <li><span>猜猜看這組注音是什麼禮物，然後去買 🛍️</span></li>
+      <li><span>交換當天，禮物貼上注音放進禮物池，大家輪流抽。抽到自己出的題或自己買的就重抽。</span></li>
+      <li><span>每抽一份就揭曉：誰出的題、誰買的、猜什麼、謎底是什麼 😆</span></li>
+    </ol>
+    <div class="eg"><span class="zys"><span class="zy">ㄇ</span><span class="zy">ㄎ</span><span class="zy">ㄅ</span></span><span>➜ 馬克杯？毛巾包？麥克筆？</span></div>
+  </details>
+
+  <form class="card" id="joinForm" autocomplete="off">
+    <div class="head"><h2>✍️ <span id="fTitle">出一題注音</span></h2><span class="badge">誰出的題會保密</span></div>
+    <label for="nick">你的暱稱 / 名字 *</label>
+    <input id="nick" maxlength="20" placeholder="例如：小麋鹿、Kevin">
+    <label for="zyInput">注音謎題 * <small>最多 8 個注音</small></label>
+    <div class="slate" id="slate" aria-live="polite"></div>
+    <input id="zyInput" class="hide" aria-hidden="true">
+    <div class="kb" id="kb"></div>
+    <label for="hint">提示 <small>選填，抽到的人看得到</small></label>
+    <input id="hint" maxlength="100" placeholder="例如：冬天用得到、會發光、吃的">
+    <label for="answer">謎底 <small>選填，揭曉時才公開</small></label>
+    <input id="answer" maxlength="30" placeholder="例如：馬克杯">
+    <button class="btn" id="joinBtn" type="submit">⊕ 送出注音並加入</button>
+    <div class="row hide" id="editRow"><button class="btn ghost" type="button" id="cancelEdit">取消</button></div>
+    <p class="msg" id="fMsg"></p>
+    <hr>
+    <p class="small" style="margin-bottom:0">換了手機或瀏覽器？<button type="button" class="linkbtn" id="useCode">輸入我的專屬代碼</button></p>
+  </form>
+
+  <div class="card center hide" id="lostCard"><h2 style="justify-content:center">🔒 報名已截止</h2><p class="small">已經抽完籤了。這台裝置沒有你的資料，如果你有出題：</p>
+    <button class="btn red" type="button" id="useCode3">🔑 輸入我的專屬代碼</button></div>
+  <div class="card hide" id="myCard">
+    <div class="head"><h2>🎄 你的題目出好了</h2></div>
+    <div class="zys" id="myZy" style="margin:12px 0 4px"></div>
+    <div class="box" id="myHintBox"><b>提示</b><span id="myHint"></span></div>
+    <div class="box" id="myAnsBox"><b>謎底（揭曉前只有你看得到）</b><span id="myAns"></span></div>
+    <p class="small" style="margin-top:16px">你的<b>專屬代碼</b>，換裝置時用來找回自己，記得截圖或複製：</p>
+    <div class="token"><code id="myToken"></code><button type="button" id="copyToken">複製</button></div>
+    <div class="row" id="myActions"><button class="btn ghost" id="editMe">修改</button><button class="btn ghost" id="leaveMe">退出</button></div>
+    <p class="msg" id="mMsg"></p>
+  </div>
+
+  <div class="card">
+    <h2>👥 已出題夥伴（<span id="pCount">0</span> 人）</h2>
+    <ul class="people" id="people"></ul>
+    <div class="empty" id="empty"><div style="font-size:44px">🧦</div><b>還沒有人出題</b><span class="small">至少需要 3 人才能開始抽籤</span></div>
+    <hr>
+    <button class="btn red" id="drawBtn" disabled>還差 3 人即可開始抽籤</button>
+    <p class="msg" id="dMsg"></p>
+  </div>
+</section>
+
+<!-- ===== STEP 2 ===== -->
+<section id="p2" class="hide">
+  <div class="card center" id="waitCard"><div style="font-size:52px">⏳</div><h2 style="justify-content:center">還沒抽籤喔</h2><p class="small">目前收到 <b id="wCount">0</b> 組注音。等主辦人抽籤後，回到這裡拆開你的籤。</p></div>
+  <div class="card center hide" id="closedCard"><h2 style="justify-content:center">🎁 抽籤完成</h2><p class="small">這台裝置上沒有你的資料。如果你有出題，輸入出題時拿到的專屬代碼就能拆籤。</p>
+    <button class="btn red" type="button" id="useCode2">🔑 輸入我的專屬代碼</button>
+    <p class="small" style="margin-top:12px">代碼不見了？請主辦人幫你重發一組。</p></div>
+  <div class="card hide" id="resultCard">
+    <div id="sealed" class="center"><p class="small">你的籤已經準備好了，點一下拆開 👇</p><button class="gift" id="openGift" aria-label="拆開籤">🎁</button></div>
+    <div id="opened" class="hide">
+      <p class="center small" style="margin:0 0 12px">你抽到的注音是</p>
+      <div class="zys big" id="drewZy"></div>
+      <div class="box" id="drewHintBox" style="margin-top:20px"><b>出題者的提示</b><span id="drewHint"></span></div>
+      <label for="guess">你猜是什麼？ <small id="guessState">交換當天揭曉時會秀出來</small></label>
+      <input id="guess" maxlength="30" placeholder="例如：馬克杯">
+      <p class="small center" style="margin-top:16px">想好就去買吧 🛍️ 預算 <b id="drewBudget"></b>，別說出去 🤫<br>當天把禮物貼上這組注音，放進禮物池。</p>
+    </div>
+  </div>
+  <div class="card hide" id="revealCard"><h2>✨ 謎底揭曉</h2><ul class="reveal" id="reveal"></ul></div>
+</section>
+
+<!-- ===== PARTY DAY ===== -->
+<section class="card hide" id="party">
+  <div class="head"><h2>🎁 當天抽禮物</h2><span class="badge" id="pCountBadge"></span></div>
+  <div id="pStage"></div>
+  <p class="msg" id="pMsg"></p>
+  <p class="center hide" id="partyLogin" style="margin:14px 0 0"><button type="button" class="linkbtn" id="partyLoginBtn" style="font-size:13px;color:var(--mute)">🔑 主辦人登入（在這台操作）</button></p>
+</section>
+
+<!-- ===== HOST ===== -->
+<section class="card hide" id="host">
+  <h2>🎛️ 主辦人控制台</h2>
+  <div id="hLogin"><label for="hKey">主辦人密碼</label><input id="hKey" type="password" autocomplete="current-password"><button class="btn ghost" id="hLoginBtn">登入</button></div>
+  <div id="hPanel" class="hide">
+    <div class="grid2"><div><label for="hBudget">預算</label><input id="hBudget" maxlength="30" placeholder="NT$500"></div><div><label for="hDate">交換日</label><input id="hDate" maxlength="30" placeholder="12/24 晚上"></div></div>
+    <button class="btn ghost" id="hSave">更新活動資訊</button>
+    <button class="btn ghost hide" id="hReveal">✨ 揭曉謎底</button>
+    <p class="small hide" id="tvHint">📺 投影到電視：用另一台裝置打開網址後面加 <code>#party</code>，畫面會跟著你的操作同步。</p>
+    <button class="btn ghost hide" id="hReset">重設抽籤（重新開放報名）</button>
+    <p class="small">分享給朋友的連結不要帶 <code>#host</code>。</p>
+    <div class="hide" id="progBox">
+      <hr><h2 style="font-size:18px">👀 拆籤進度 <span class="small" id="progSum"></span></h2>
+      <p class="small" style="margin:4px 0 0">只看得到有沒有拆、有沒有猜，看不到內容。</p>
+      <ul class="prog" id="prog"></ul>
+    </div>
+    <button class="btn ghost hide" id="hPoolReset">重設當天抽禮物</button>
+    <hr>
+    <button class="btn ghost" id="hWipe" style="color:#ff9a8f">🗑️ 清空所有資料</button>
+    <p class="small">測試完要正式開始時用：刪除所有題目、抽籤結果和活動資訊，網址不變。</p>
+  </div>
+  <p class="msg" id="hMsg"></p>
+</section>
+</div>
+
+<button class="music" id="musicBtn" type="button" aria-label="播放背景音樂" aria-pressed="false">🎵</button>
+<div class="sheet hide" id="sheet"><div class="card"><h2 id="sTitle"></h2><p class="small" id="sText" style="white-space:pre-line;overflow-wrap:anywhere"></p><input id="sInput" class="hide"><div class="row"><button class="btn ghost" id="sNo">取消</button><button class="btn red" id="sOk">確定</button></div></div></div>
+
+<script>
+{
+const API=(window.API_URL||'').replace(/\/$/,'');
+const $=id=>document.getElementById(id);
+const show=(el,on)=>el.classList.toggle('hide',!on);
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const INI='ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙ',MED='ㄧㄨㄩ',FIN='ㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ',TONE='ˊˇˋ˙',ALL=INI+MED+FIN,MAXZY=8;
+let PROG=null,S=null,token=store.get('xmas_token'),mine=null,adminKey=store.get('xmas_admin'),editing=false,hostDirty=false,zy='';
+const isHost=()=>location.hash==='#host';
+const isParty=()=>location.hash==='#party';
+
+for(let i=0;i<22;i++){const f=document.createElement('i');f.textContent=i%3?'❄':'❅';f.style.left=Math.random()*100+'%';f.style.fontSize=(12+Math.random()*22)+'px';f.style.animationDuration=(9+Math.random()*12)+'s';f.style.animationDelay=(-Math.random()*20)+'s';$('snow').append(f);}
+
+async function api(path,body){
+  const r=await fetch(API+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||'連線失敗，等一下再試');
+  return j;
+}
+function msg(el,text,bad){el.textContent=text||'';el.classList.toggle('err',!!bad);}
+function ask(title,text,withInput){return new Promise(res=>{$('sTitle').textContent=title;$('sText').textContent=text;show($('sInput'),!!withInput);$('sInput').value='';show($('sheet'),true);if(withInput)$('sInput').focus();
+  const done=v=>{show($('sheet'),false);res(v)};$('sOk').onclick=()=>done(withInput?$('sInput').value.trim():true);$('sNo').onclick=()=>done(false);});}
+
+// split "ㄇㄚˇㄎ" into cards: each symbol, with a following tone mark attached
+function cards(str){const out=[];for(const c of str){if(TONE.includes(c)&&out.length)out[out.length-1]+=c;else out.push(c);}return out;}
+function zyEl(s,i){const z=document.createElement('span');z.className='zy'+(i%2?' gold':'');z.style.position='relative';z.append(s[0]);if(s.length>1){const t=document.createElement('sup');t.textContent=s.slice(1);z.append(t);}return z;}
+function fillZy(el,str){el.textContent='';cards(str).forEach((s,i)=>el.append(zyEl(s,i)));}
+
+// on-screen zhuyin keyboard
+function buildKb(){const kb=$('kb');
+  const add=(chars,cls,label)=>{if(label){const d=document.createElement('div');d.className='sep';d.textContent=label;kb.append(d);}for(const c of chars){const b=document.createElement('button');b.type='button';b.textContent=c;if(cls)b.className=cls;b.onclick=()=>typeZy(c);kb.append(b);}};
+  add(INI,'','聲母');add(MED+FIN,'v','韻母');add(TONE,'t','聲調（選用）');
+  const bk=document.createElement('button');bk.type='button';bk.className='fn';bk.textContent='⌫ 刪除';bk.onclick=()=>{const a=[...zy];a.pop();setZy(a.join(''));};
+  const cl=document.createElement('button');cl.type='button';cl.className='fn';cl.textContent='清除';cl.onclick=()=>setZy('');kb.append(bk,cl);}
+function typeZy(c){if(TONE.includes(c)){if(!zy||TONE.includes(zy.slice(-1)))return;}else if(cards(zy).length>=MAXZY)return msg($('fMsg'),`最多 ${MAXZY} 個注音`,true);setZy(zy+c);}
+function setZy(v){zy=[...v].filter(c=>ALL.includes(c)||TONE.includes(c)).join('').replace(new RegExp('^['+TONE+']+'),'');const sl=$('slate');
+  if(!zy){sl.textContent='';const p=document.createElement('span');p.className='ph';p.textContent='點下面的注音按鍵出題 👇';sl.append(p);}else fillZy(sl,zy);msg($('fMsg'),'');}
+buildKb();setZy('');
+
+function tab(n){$('t1').setAttribute('aria-selected',n===1);$('t2').setAttribute('aria-selected',n===2);show($('p1'),n===1);show($('p2'),n===2);}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+
+function render(){
+  if(!S)return;
+  $('cBudget').textContent='💰 預算 '+(S.budget||'未定');$('cDate').textContent='📅 '+(S.date||'交換日未定');
+  // step 1
+  const ul=$('people');ul.textContent='';
+  S.participants.forEach(p=>{const li=document.createElement('li');if(mine&&p.id===mine.id)li.className='me';li.append('🧦 ',p.nick);
+    if(isHost()&&adminKey&&!S.drawn){const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','移除 '+p.nick);x.onclick=()=>removeP(p);li.append(x);}ul.append(li);});
+  $('pCount').textContent=$('wCount').textContent=S.participants.length;show($('empty'),!S.participants.length);
+  const need=S.minPeople-S.participants.length,host=isHost()&&adminKey,d=$('drawBtn');
+  if(S.drawn){d.disabled=true;d.textContent='🎉 抽完了，去步驟 2 拆籤';}
+  else if(need>0){d.disabled=true;d.textContent=`還差 ${need} 人即可開始抽籤（最少 ${S.minPeople} 人）`;}
+  else if(host){d.disabled=false;d.textContent=`🔀 幫 ${S.participants.length} 人開始抽籤`;}
+  else{d.disabled=true;d.textContent='人數夠了！等主辦人按下抽籤 ⏳';}
+  show($('joinForm'),!S.drawn&&(!mine||editing));show($('lostCard'),S.drawn&&!mine);show($('myCard'),!!mine&&!editing);show($('myActions'),!S.drawn);
+  if(mine){$('myToken').textContent=token;fillZy($('myZy'),mine.zy);$('myHint').textContent=mine.hint;show($('myHintBox'),!!mine.hint);$('myAns').textContent=mine.answer;show($('myAnsBox'),!!mine.answer);}
+  $('fTitle').textContent=editing?'修改我的題目':'出一題注音';$('joinBtn').textContent=editing?'💾 儲存修改':'⊕ 送出注音並加入';show($('editRow'),editing);
+  // step 2
+  const dr=mine&&mine.drew;
+  show($('waitCard'),!S.drawn);show($('resultCard'),S.drawn&&!!dr);show($('closedCard'),S.drawn&&!dr);
+  if(dr){const opened=store.get('xmas_opened')===token;show($('sealed'),!opened);show($('opened'),opened);
+    if(!$('drewZy').dataset.zy||$('drewZy').dataset.zy!==dr.zy){fillZy($('drewZy'),dr.zy);$('drewZy').dataset.zy=dr.zy;}
+    $('drewHint').textContent=dr.hint;show($('drewHintBox'),!!dr.hint);$('drewBudget').textContent=S.budget||'未定';
+    if(document.activeElement!==$('guess')&&!guessTimer)$('guess').value=mine.guess||'';}
+  show($('revealCard'),!!S.reveal);
+  if(S.reveal){const ul2=$('reveal');ul2.textContent='';S.reveal.forEach(r=>{const li=document.createElement('li');const z=document.createElement('div');z.className='zys';cards(r.zy).forEach((s,i)=>z.append(zyEl(s,i)));
+    const a=document.createElement('div');a.className='ans';a.textContent=r.answer?'謎底：'+r.answer:'（出題者沒寫謎底）';
+    const w=document.createElement('div');w.className='small';w.textContent=`✍️ ${r.writer} 出題　🎁 ${r.drawer} 抽到`+(r.hint?`　💡 ${r.hint}`:'');li.append(z,a,w);ul2.append(li);});}
+  renderParty();
+  // TV mode: only the party stage
+  document.body.classList.toggle('party-tv',isParty());
+  [$('t1').parentElement,$('p1'),$('p2')].forEach(el=>{if(isParty())el.classList.add('hide');});
+  if(!isParty()){show($('t1').parentElement,true);if($('t1').getAttribute('aria-selected')==='true'){show($('p1'),true);show($('p2'),false);}else{show($('p1'),false);show($('p2'),true);}}
+  show($('tvHint'),S.drawn);renderProg();show($('hPoolReset'),!!S.pool);
+  // host
+  show($('host'),isHost());show($('hLogin'),!adminKey);show($('hPanel'),!!adminKey);
+  show($('hReveal'),false);show($('hReset'),S.drawn);$('hReveal').textContent=S.revealed?'收回謎底':'✨ 揭曉謎底';
+  if(!hostDirty){$('hBudget').value=S.budget||'';$('hDate').value=S.date||'';}
+}
+
+function renderProg(){
+  const on=isHost()&&adminKey&&S.drawn&&PROG;show($('progBox'),!!on);if(!on)return;
+  const ul=$('prog');ul.textContent='';let o=0,g=0;
+  PROG.forEach(p=>{if(p.opened)o++;if(p.guessed)g++;const li=document.createElement('li');const n=document.createElement('b');n.textContent=p.nick;
+    const a=document.createElement('span');a.className=p.opened?'y':'';a.textContent=p.opened?'✅ 已拆':'⏳ 還沒拆';
+    const b=document.createElement('span');b.className=p.guessed?'y':'';b.textContent=p.guessed?'✅ 已猜':'⏳ 還沒猜';
+    const r=document.createElement('button');r.type='button';r.textContent='🔑 重發';r.setAttribute('aria-label','幫 '+p.nick+' 重發代碼');r.onclick=()=>reissue(p);
+    li.append(n,a,b,r);ul.append(li);});
+  $('progSum').textContent=`已拆 ${o}/${PROG.length}・已猜 ${g}/${PROG.length}`;
+}
+async function reissue(p){
+  if(!await ask(`幫 ${p.nick} 重發代碼？`,'舊代碼會失效。新代碼只給本人，你自己不要拿去登入別人的籤喔 🤫'))return;
+  try{const r=await admin('/admin/reissue',{id:p.id});
+    if(mine&&mine.id===p.id){token=r.token;store.set('xmas_token',r.token);}
+    await ask(`${r.nick} 的新代碼`,r.token+'\n\n請私訊給他，他在網頁輸入這組代碼就能拆籤。');
+    try{await navigator.clipboard.writeText(r.token);}catch(e){}
+    load();}catch(e){msg($('hMsg'),e.message,true);}
+}
+async function load(){
+  try{S=await api('/state');
+    if(token){try{mine=await api('/me',{token});
+      if(mine.drew&&!mine.opened&&store.get('xmas_opened')===token)api('/me/opened',{token}).catch(()=>{});
+    }catch(e){if(/找不到/.test(e.message)){token=null;mine=null;store.set('xmas_token',null);}}}
+    if(isHost()&&adminKey&&S.drawn){try{PROG=(await admin('/admin/progress')).people;}catch(e){PROG=null;}}else PROG=null;
+    render();
+  }catch(e){msg($('dMsg'),'連不上伺服器：'+e.message,true);}
+}
+
+$('joinForm').addEventListener('submit',async ev=>{ev.preventDefault();
+  const body={nick:$('nick').value.trim(),zy,hint:$('hint').value.trim(),answer:$('answer').value.trim()};
+  if(!body.nick)return msg($('fMsg'),'先填暱稱喔',true);
+  if(!zy)return msg($('fMsg'),'用下面的鍵盤出一組注音',true);
+  $('joinBtn').disabled=true;msg($('fMsg'),'送出中…');
+  try{
+    if(editing){await api('/me/update',{token,...body});editing=false;}
+    else{const r=await api('/join',body);token=r.token;store.set('xmas_token',token);}
+    msg($('fMsg'),'');await load();if(mine)msg($('mMsg'),'出題完成 🎄 記得保存專屬代碼');
+  }catch(e){msg($('fMsg'),e.message,true);}
+  $('joinBtn').disabled=false;});
+$('editMe').onclick=()=>{editing=true;$('nick').value=mine.nick;setZy(mine.zy);$('hint').value=mine.hint||'';$('answer').value=mine.answer||'';msg($('fMsg'),'');render();};
+$('cancelEdit').onclick=()=>{editing=false;render();};
+$('leaveMe').onclick=async()=>{if(!await ask('確定要退出嗎？','你的題目會被刪除。'))return;
+  try{await api('/me/leave',{token});token=null;mine=null;store.set('xmas_token',null);$('nick').value=$('hint').value=$('answer').value='';setZy('');await load();}catch(e){msg($('mMsg'),e.message,true);}};
+$('useCode').onclick=async()=>{const c=await ask('輸入專屬代碼','出題時拿到的那組代碼。',true);if(!c)return;
+  try{mine=await api('/me',{token:c});token=c;store.set('xmas_token',c);editing=false;render();msg($('mMsg'),'找回來了 👋');if(S&&S.drawn)tab(2);}
+  catch(e){msg($('fMsg'),e.message,true);if(S&&S.drawn)await ask('找不到這組代碼','請確認有沒有打錯，或請主辦人幫你重發一組。');}};
+$('useCode2').onclick=()=>$('useCode').onclick();
+$('useCode3').onclick=()=>$('useCode').onclick();
+$('copyToken').onclick=async()=>{try{await navigator.clipboard.writeText(token);$('copyToken').textContent='已複製';}catch(e){$('copyToken').textContent='請手動複製';}};
+let guessTimer=null;
+$('guess').addEventListener('input',()=>{$('guessState').textContent='儲存中…';clearTimeout(guessTimer);
+  guessTimer=setTimeout(async()=>{try{await api('/me/guess',{token,guess:$('guess').value.trim()});mine.guess=$('guess').value.trim();$('guessState').textContent='已儲存 ✓';}catch(e){$('guessState').textContent=e.message;}guessTimer=null;},700);});
+
+
+// ----- background music: music-box "Jingle Bells" (1857, public domain), synthesized with Web Audio -----
+const Music=(()=>{
+  let ctx=null,master=null,on=false,timer=null;
+  const F=n=>440*Math.pow(2,(n-69)/12);
+  const N={C3:48,D3:50,F3:53,G3:55,C5:72,D5:74,E5:76,F5:77,G5:79,C6:84,E6:88,G6:91,C7:96};
+  // [note, beats]
+  const MEL=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
+    ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],
+    ['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
+    ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];
+  const BASS='C3 C3 C3 C3 F3 C3 D3 G3 C3 C3 C3 C3 F3 C3 G3 C3'.split(' ');
+  const BEAT=.32;
+  function tone(freq,t,dur,vol,type){
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type=type||'sine';o.frequency.value=freq;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);}
+  function bell(freq,t,vol){tone(freq,t,1.1,vol,'sine');tone(freq*2,t,.5,vol*.35,'sine');tone(freq*3.01,t,.25,vol*.12,'triangle');}
+  function loop(){
+    if(!on)return;let t=ctx.currentTime+.1,beat=0;
+    MEL.forEach(([n,b])=>{bell(F(N[n]),t+beat*BEAT,.16);beat+=b;});
+    BASS.forEach((n,i)=>{[0,2].forEach(k=>tone(F(N[n]),t+(i*4+k)*BEAT,.6,.07,'triangle'));});
+    timer=setTimeout(loop,(beat*BEAT+1.2)*1000);}
+  function init(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);}
+  return{
+    toggle(){init();if(ctx.state==='suspended')ctx.resume();on=!on;clearTimeout(timer);
+      if(on){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(.5,ctx.currentTime);loop();}
+      else{master.gain.setTargetAtTime(0,ctx.currentTime,.05);}
+      return on;},
+    chime(){ // short "ding-ling" for unwrapping / reveals; plays whenever sound has been unlocked by a tap
+      if(!ctx)return;if(ctx.state==='suspended')ctx.resume();const t=ctx.currentTime+.02,was=master.gain.value;
+      if(!on){master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(.5,t);}
+      ['C6','E6','G6','C7'].forEach((n,i)=>bell(F(N[n]),t+i*.09,.2));
+      if(!on)master.gain.setValueAtTime(0,t+1.6);},
+    unlock(){init();if(ctx.state==='suspended')ctx.resume();}
+  };
+})();
+$('musicBtn').onclick=()=>{const on=Music.toggle();$('musicBtn').classList.toggle('on',on);$('musicBtn').textContent=on?'🔔':'🎵';
+  $('musicBtn').setAttribute('aria-pressed',on);$('musicBtn').setAttribute('aria-label',on?'關閉背景音樂':'播放背景音樂');};
+document.addEventListener('pointerdown',()=>Music.unlock(),{once:true});
+
+// ----- party day -----
+function tag(zy,done){const t=document.createElement('span');t.className='ptag'+(done?' done':'');t.textContent=zy;return t;}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function box(label,value,cls){const b=el('div','box'+(cls?' '+cls:''));b.append(el('b',null,label),el('span',null,value));return b;}
+function btn(text,cls,fn){const b=el('button','btn '+(cls||''),text);b.type='button';b.onclick=fn;return b;}
+async function poolAct(path){try{msg($('pMsg'),'');await admin(path);await load();}catch(e){msg($('pMsg'),e.message,true);}}
+let lastCur=null,lastSound='';
+function renderParty(){
+  const on=isParty()||(S.drawn&&isHost()&&adminKey);show($('party'),on);if(!on)return;
+  if(!S.drawn){$('pCountBadge').textContent=`${S.participants.length} 人已出題`;show($('partyLogin'),!adminKey);const st0=$('pStage');st0.textContent='';
+    st0.append(el('div','pbig','⏳'),el('p','pnote',`目前 ${S.participants.length} 人已出題，等主辦人抽籤後，這裡就會變成當天抽禮物的畫面。`));
+    if(adminKey)st0.append(el('p','pnote','✅ 這台已登入主辦人，抽完籤就能在這裡直接操作'));lastCur=null;return;}
+  const P=S.pool,ctrl=!!adminKey&&(isHost()||isParty()),st=$('pStage');st.textContent='';show($('partyLogin'),isParty()&&!adminKey);
+  if(!P){$('pCountBadge').textContent=`${S.participants.length} 份禮物`;
+    st.append(el('div','pbig','🎁'),el('p','pnote','每份禮物貼上自己抽到的注音，放進禮物池。人到齊就開始！'));
+    if(ctrl)st.append(btn('開始抽禮物','red',()=>poolAct('/admin/pool/draw')));else st.append(el('p','pnote','等主辦人開始…'));lastCur=null;return;}
+  $('pCountBadge').textContent=`剩 ${P.leftCount} / ${P.total} 份`;
+  const tags=el('div','ptags');P.left.forEach(z=>{const t=tag(z);if(P.cur&&z===P.cur.zy)t.classList.add('now');tags.append(t);});P.done.forEach(g=>tags.append(tag(g.zy,true)));st.append(tags);
+  if(!P.cur&&!P.leftCount){const hit=P.done.filter(g=>g.guess&&g.guess===g.answer).length;
+    st.append(el('p','pnote','禮物全部開完了 🎉'),el('div','pbig',`猜中 ${hit} / ${P.total}`),el('p','pnote',`這場重抽了 ${P.redraws} 次`));
+    P.done.forEach(g=>{const ok=g.guess&&g.guess===g.answer;st.append(box(`${g.zy}・${g.writer} 出題・${g.buyer} 買`,`謎底 ${g.answer||'（沒寫）'}　${ok?'🎯 猜中':'猜「'+(g.guess||'沒填')+'」'}`,ok?'ok':''));});lastCur=null;return;}
+  if(!P.cur){st.append(el('div','pbig','🎁'),el('p','pnote','現場決定下一位，準備好就抽'));
+    if(ctrl)st.append(btn('抽一份禮物','red',()=>poolAct('/admin/pool/draw')));lastCur=null;return;}
+  const c=P.cur,snd=c.zy+P.redraws+(P.open?'o':'');if(lastSound&&snd!==lastSound)Music.chime();lastSound=snd;
+  st.append(el('p','pnote','抽到了'));
+  const z=el('div','zys big');z.style.margin='8px 0';fillZy(z,c.zy);st.append(z);
+  if(lastCur!==c.zy+P.redraws){lastCur=c.zy+P.redraws;[...z.children].forEach(t=>{t.classList.add('flip');});}
+  if(c.hint)st.append(box('提示',c.hint));
+  if(!P.open){
+    if(ctrl){st.append(btn('揭曉這份禮物','red',()=>poolAct('/admin/pool/open')));
+      const r=btn('重抽：這是我出的題或我買的','ghost',()=>poolAct('/admin/pool/redraw'));r.disabled=P.leftCount<2;st.append(r);}
+    st.append(el('p','pnote',P.leftCount<2?'只剩這一份了，如果是自己的，可以跟上一位交換':'抽到自己出的題或自己買的？放回池子重抽一次'));
+  }else{const ok=c.guess&&c.guess===c.answer;
+    st.append(box(`${c.buyer} 買的時候猜是`,c.guess||'（沒填）'),box(`${c.writer} 出的題，謎底是`,`${c.answer||'（沒寫謎底）'}　${c.answer?(ok?'🎯 猜中了':'❌ 沒猜中'):''}`,c.answer?(ok?'ok':'ng'):''));
+    if(ctrl)st.append(btn(P.leftCount===1?'看結算':'下一位','',()=>poolAct('/admin/pool/next')));}
+}
+$('hWipe').onclick=async()=>{
+  const w=await ask('清空所有資料？',`會刪除 ${S.participants.length} 人的題目、抽籤結果、猜測和活動資訊，無法復原。請輸入「清空」確認。`,true);
+  if(w===false||w==null)return;
+  if(w!=='清空')return msg($('hMsg'),'沒有清空：要輸入「清空」兩個字',true);
+  try{await admin('/admin/wipe',{confirm:w});token=null;mine=null;store.set('xmas_token',null);store.set('xmas_opened',null);hostDirty=false;
+    $('nick').value=$('hint').value=$('answer').value='';setZy('');msg($('hMsg'),'已清空，可以正式開始了 🎄');await load();}
+  catch(e){msg($('hMsg'),e.message,true);}};
+$('partyLoginBtn').onclick=async()=>{$('sInput').type='password';const k=await ask('主辦人登入','輸入主辦人密碼後，這台裝置就能在這個畫面直接抽禮物。',true);if(!k)return;
+  $('sInput').type='text';
+  try{await api('/admin/check',{key:k});adminKey=k;store.set('xmas_admin',k);msg($('pMsg'),'已登入 🎅');render();}catch(e){msg($('pMsg'),e.message,true);}};
+$('hPoolReset').onclick=async()=>{if(!await ask('重設當天抽禮物？','禮物池會回到全部未抽的狀態。'))return;poolAct('/admin/pool/reset');};
+$('openGift').onclick=()=>{store.set('xmas_opened',token);render();Music.chime();if(mine)mine.opened=true;api('/me/opened',{token}).catch(()=>{});
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  [...$('drewZy').children].forEach((z,i)=>{const fin=z.innerHTML;let n=0;const spin=setInterval(()=>{z.textContent=ALL[Math.floor(Math.random()*ALL.length)];
+    if(++n>8+i*5){clearInterval(spin);z.innerHTML=fin;z.classList.remove('flip');void z.offsetWidth;z.classList.add('flip');}},70);});};
+
+async function admin(path,extra){return api(path,{key:adminKey,...(extra||{})});}
+['hBudget','hDate'].forEach(id=>$(id).addEventListener('input',()=>{hostDirty=true;}));
+$('hLoginBtn').onclick=async()=>{const k=$('hKey').value;try{await api('/admin/check',{key:k});adminKey=k;store.set('xmas_admin',k);msg($('hMsg'),'歡迎主辦人 🎅');render();}catch(e){msg($('hMsg'),e.message,true);}};
+$('hSave').onclick=async()=>{try{await admin('/admin/config',{budget:$('hBudget').value.trim(),date:$('hDate').value.trim()});hostDirty=false;msg($('hMsg'),'已更新 ✓');load();}catch(e){msg($('hMsg'),e.message,true);}};
+$('drawBtn').onclick=async()=>{if(!await ask(`幫 ${S.participants.length} 人抽籤？`,'每人會匿名抽到一組別人的注音，抽完名單會鎖住。'))return;
+  try{await admin('/admin/draw');msg($('dMsg'),'抽完了 🎉');await load();tab(2);}catch(e){msg($('dMsg'),e.message,true);}};
+$('hReveal').onclick=async()=>{try{await admin('/admin/reveal',{revealed:!S.revealed});await load();if(S.revealed)tab(2);}catch(e){msg($('hMsg'),e.message,true);}};
+$('hReset').onclick=async()=>{if(!await ask('重設抽籤？','會清掉抽籤結果並重新開放報名，大家的題目會保留。'))return;try{await admin('/admin/reset');store.set('xmas_opened',null);load();}catch(e){msg($('hMsg'),e.message,true);}};
+async function removeP(p){if(!await ask(`移除 ${p.nick}？`,'他的題目會被刪除。'))return;try{await admin('/admin/remove',{id:p.id});load();}catch(e){msg($('dMsg'),e.message,true);}}
+window.addEventListener('hashchange',render);
+
+if(!API)msg($('dMsg'),'還沒設定 API_URL（請用 deploy.sh 部署）',true);
+else{load();let tick=0;setInterval(()=>{tick++;const fast=isParty()||isHost();if((fast||tick%5===0)&&!document.hidden&&!editing&&$('sheet').classList.contains('hide'))load();},3000);}
+}
+</script>
+</body>
+</html>
